@@ -1,57 +1,69 @@
+ARG NODE_IMAGE=node:20-alpine
+ARG MAVEN_IMAGE=maven:3.9-eclipse-temurin-21
+ARG JRE_IMAGE=eclipse-temurin:21-jre-alpine
+
 # ─── Steg 1: Bygg React UI ───────────────────────────────────────────────────
-FROM node:20-alpine AS ui-builder
+FROM ${NODE_IMAGE} AS ui-builder
 WORKDIR /build/eterna-ingest-ui
-COPY eterna-ingest-ui/package.json eterna-ingest-ui/package-lock.json* ./
-RUN npm ci
+
+ARG HTTP_PROXY
+ARG HTTPS_PROXY
+ARG http_proxy
+ARG https_proxy
+ARG NO_PROXY
+ENV HTTP_PROXY=$HTTP_PROXY \
+    HTTPS_PROXY=$HTTPS_PROXY \
+    http_proxy=$http_proxy \
+    https_proxy=$https_proxy \
+    NO_PROXY=$NO_PROXY
+
+COPY eterna-ingest-ui/package.json eterna-ingest-ui/package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm \
+    --mount=type=secret,id=ca_bundle \
+    if [ -s /run/secrets/ca_bundle ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/ca_bundle; fi; \
+    npm ci
+
 COPY eterna-ingest-ui/ .
 RUN mkdir -p ../eterna-ingest-service/src/main/resources/static && npm run build
 
 # ─── Steg 2: Bygg Java-tjänsten ──────────────────────────────────────────────
-FROM maven:3.9-eclipse-temurin-21 AS java-builder
+FROM ${MAVEN_IMAGE} AS java-builder
 WORKDIR /build
 
-# Kopiera in UI-bygget som statiska resurser
+COPY eterna-ingest-service/settings.xml /root/.m2/settings.xml
+
+# Kopiera Maven-filer
+COPY pom.xml .
+COPY eterna-sip-commons/ eterna-sip-commons/
+COPY eterna-ingest-service/ eterna-ingest-service/
 COPY --from=ui-builder /build/eterna-ingest-service/src/main/resources/static /build/eterna-ingest-service/src/main/resources/static
 
-# Kopiera Maven-filer och ladda ner beroenden (cachat lager)
-COPY pom.xml .
-COPY eterna-sip-commons/pom.xml eterna-sip-commons/
-COPY eterna-ingest-service/pom.xml eterna-ingest-service/
-
-# Autentisering mot GitHub Packages — kräver GITHUB_USERNAME och GITHUB_TOKEN som build-args
-ARG GITHUB_USERNAME
-ARG GITHUB_TOKEN
-RUN test -n "${GITHUB_USERNAME}" || { echo "ERROR: GITHUB_USERNAME build-arg saknas"; exit 1; } && \
-    test -n "${GITHUB_TOKEN}"    || { echo "ERROR: GITHUB_TOKEN build-arg saknas"; exit 1; }
-RUN mkdir -p /root/.m2 && cat > /root/.m2/settings.xml <<EOF
-<settings>
-  <servers>
-    <server>
-      <id>github</id>
-      <username>${GITHUB_USERNAME}</username>
-      <password>${GITHUB_TOKEN}</password>
-    </server>
-  </servers>
-</settings>
-EOF
-
-RUN mvn dependency:go-offline -q
-
-COPY eterna-sip-commons/src eterna-sip-commons/src
-COPY eterna-ingest-service/src eterna-ingest-service/src
-
-RUN mvn package -DskipTests -q
+# Autentisering mot GitHub Packages — kräver secrets github_username och github_token
+# Valfri secret maven_settings som ersätter default settings.xml
+# Cacha Maven-beroende i en cache mount.
+RUN --mount=type=cache,target=/root/.m2/repository \
+    --mount=type=secret,id=github_username \
+    --mount=type=secret,id=github_token \
+    --mount=type=secret,id=maven_settings \
+    set -eu; \
+    test -s /run/secrets/github_username || { echo "ERROR: github_username secret saknas"; exit 1; }; \
+    test -s /run/secrets/github_token    || { echo "ERROR: github_token secret saknas"; exit 1; }; \
+    SETTINGS=""; \
+    [ -s /run/secrets/maven_settings ] && SETTINGS="-s /run/secrets/maven_settings"; \
+    GITHUB_USERNAME="$(cat /run/secrets/github_username)" \
+    GITHUB_TOKEN="$(cat /run/secrets/github_token)" \
+    mvn $SETTINGS -B -ntp package -Dmaven.test.skip=true
 
 # ─── Steg 3: Runtime-image ───────────────────────────────────────────────────
-FROM eclipse-temurin:21-jre-alpine
+FROM ${JRE_IMAGE}
 WORKDIR /app
 
 RUN addgroup -S eterna && adduser -S eterna -G eterna
 
 COPY --from=java-builder /build/eterna-ingest-service/target/*.jar app.jar
 
-RUN mkdir -p /config /config/overlay /tmp/eterna-ingest && \
-    chown -R eterna:eterna /config /tmp/eterna-ingest
+RUN mkdir -p /config/overlay /tmp/eterna-ingest && \
+    chown -R eterna:eterna /app /config /tmp/eterna-ingest
 
 USER eterna
 

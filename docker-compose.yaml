@@ -4,9 +4,9 @@ services:
     build:
       context: .
       dockerfile: eterna-ingest-service/Dockerfile
-      args:
-        GITHUB_USERNAME: ${GITHUB_USERNAME}
-        GITHUB_TOKEN: ${GITHUB_TOKEN}
+      secrets:
+        - github_username
+        - github_token
     ports:
       - "8082:8080"
     volumes:
@@ -31,6 +31,12 @@ services:
 
 volumes:
   eterna-overlay:
+
+secrets:
+  github_username:
+    environment: GITHUB_USERNAME
+  github_token:
+    environment: GITHUB_TOKEN
 
 # För lokal utveckling: lägg till ETERNA i samma nätverk
 # networks:
