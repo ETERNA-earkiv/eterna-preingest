@@ -3,8 +3,8 @@ package se.eterna.ingest.service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
-import se.eterna.ingest.config.SchemaDefinition;
-import se.eterna.ingest.config.SchemaDefinition.FieldDefinition;
+import se.eterna.ingest.config.DescriptiveMetadataSchemaDefinition;
+import se.eterna.ingest.config.DescriptiveMetadataSchemaDefinition.FieldDefinition;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -29,7 +29,7 @@ public class OverlayGenerator {
 
     private static final Logger log = LoggerFactory.getLogger(OverlayGenerator.class);
 
-    public void generate(SchemaDefinition schema, Path overlayDir) throws IOException {
+    public void generate(DescriptiveMetadataSchemaDefinition schema, Path overlayDir) throws IOException {
         var metadataTypes = new HashSet<String>();
         for (var recordGroup: schema.recordsList()) {
             for (var schemaRecord: recordGroup.records()) {
@@ -48,7 +48,7 @@ public class OverlayGenerator {
     }
 
     private void generateForType(
-        SchemaDefinition.TypeConfig type,
+        DescriptiveMetadataSchemaDefinition.TypeConfig type,
         List<FieldDefinition> fields,
         Path overlayDir
     ) throws IOException {
@@ -117,7 +117,7 @@ public class OverlayGenerator {
 
     private String buildHtmlXslt(
         String metadataType,
-        SchemaDefinition.TypeConfig type,
+        DescriptiveMetadataSchemaDefinition.TypeConfig type,
         List<FieldDefinition> fields
     ) {
         String label = type.label() != null ? type.label().sv() : metadataType;
@@ -163,7 +163,7 @@ public class OverlayGenerator {
         return sb.toString();
     }
 
-    private void generateI18n(SchemaDefinition schema, Path overlayDir) throws IOException {
+    private void generateI18n(DescriptiveMetadataSchemaDefinition schema, Path overlayDir) throws IOException {
         ensureDir(overlayDir.resolve("i18n"));
         var enSb = new StringBuilder();
         var svSb = new StringBuilder();
@@ -191,7 +191,7 @@ public class OverlayGenerator {
         writeFile(overlayDir.resolve("i18n/ServerMessages_sv_SE.properties"), svSb.toString());
     }
 
-    private String toXsType(SchemaDefinition.FieldType type) {
+    private String toXsType(DescriptiveMetadataSchemaDefinition.FieldType type) {
         return switch (type) {
             case date -> "date";
             case datetime -> "dateTime";
@@ -202,8 +202,8 @@ public class OverlayGenerator {
         };
     }
 
-    private boolean isDateField(SchemaDefinition.FieldType type) {
-        return type == SchemaDefinition.FieldType.date || type == SchemaDefinition.FieldType.datetime;
+    private boolean isDateField(DescriptiveMetadataSchemaDefinition.FieldType type) {
+        return type == DescriptiveMetadataSchemaDefinition.FieldType.date || type == DescriptiveMetadataSchemaDefinition.FieldType.datetime;
     }
 
     private String escapeXml(String v) {

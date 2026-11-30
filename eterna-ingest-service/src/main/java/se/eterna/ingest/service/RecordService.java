@@ -13,7 +13,7 @@ import se.eterna.commons.client.TransferResource;
 import se.eterna.commons.ingest.IngestOptions;
 import se.eterna.commons.sip.SipFile;
 import se.eterna.commons.sip.SipPackager;
-import se.eterna.ingest.config.SchemaDefinition;
+import se.eterna.ingest.config.DescriptiveMetadataSchemaDefinition;
 import se.eterna.ingest.config.SchemaLoader;
 import se.eterna.ingest.dto.RecordStatusResponse;
 import se.eterna.ingest.dto.SubmitRecordRequest;
@@ -60,7 +60,7 @@ public class RecordService {
     }
 
     public SubmitRecordResponse submit(SubmitRecordRequest request) throws Exception {
-        SchemaDefinition schema = schemaLoader.getSchema();
+        DescriptiveMetadataSchemaDefinition schema = schemaLoader.getDescriptiveMetadataSchemaDefinition();
 
         Path workDir = Files.createTempDirectory(Path.of(workDirBase), "sip-");
         try {
@@ -68,7 +68,7 @@ public class RecordService {
             var metadataMap = new LinkedHashMap<String, Path>();
 
             request.fieldsMap().forEach((requestMetadataType, requestFields) -> {
-                Optional<SchemaDefinition.TypeConfig> typeConfigOpt = schema.recordsList().stream()
+                Optional<DescriptiveMetadataSchemaDefinition.TypeConfig> typeConfigOpt = schema.recordsList().stream()
                         .flatMap(recordGroup -> recordGroup.records().stream())
                         .filter(typeConfig -> requestMetadataType.equals(typeConfig.metadataType()))
                         .findFirst();
@@ -123,7 +123,7 @@ public class RecordService {
         }
     }
 
-    private void validateFields(SchemaDefinition.TypeConfig typeConfig, Map<String, String> requestFields) {
+    private void validateFields(DescriptiveMetadataSchemaDefinition.TypeConfig typeConfig, Map<String, String> requestFields) {
         List<String> errors = validator.validate(requestFields, typeConfig.fields(), typeConfig.metadataType());
         List<String> realErrors = errors.stream()
                 .filter(e -> !e.contains("okänt fält ignoreras"))

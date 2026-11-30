@@ -29,7 +29,7 @@ public interface ArchivableRecord {
     /** Sökväg till den förrenderade metadata-XML-filen. */
     Path getMetadataFile();
 
-    /** Metadata-typ, t.ex. "arende", "handling". Matchar metadataType i schema.yaml. */
+    /** Metadata-typ, t.ex. "arende", "handling". Matchar metadataType i descriptive_metadata_schema.yaml. */
     String getMetadataType();
 
     /** Innehållsfiler att inkludera i SIP-reprentationen. Kan vara tom. */

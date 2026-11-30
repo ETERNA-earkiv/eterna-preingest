@@ -8,7 +8,7 @@ UI:t hämtar schemat dynamiskt från `/api/schema` och renderar ett formulär ba
 
 ## Funktioner
 
-- Dynamiskt formulär baserat på `schema.yaml`
+- Dynamiskt formulär baserat på `descriptive_metadata_schema.yaml` och `preservation_metadata_schema`
 - Stöd för alla fälttyper: text, datum, enum, bool, fil-upload
 - Statusvisning för pågående ingest-jobb
 - Stöd för RECORD och ITEM (ärende/handling)

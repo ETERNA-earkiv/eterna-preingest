@@ -1,7 +1,7 @@
 package se.eterna.ingest.service;
 
 import org.springframework.stereotype.Component;
-import se.eterna.ingest.config.SchemaDefinition;
+import se.eterna.ingest.config.DescriptiveMetadataSchemaDefinition;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -22,7 +22,7 @@ public class MetadataXmlGenerator {
         String wrapperElement,
         String namespace,
         Map<String, String> fields,
-        List<SchemaDefinition.FieldDefinition> fieldDefs,
+        List<DescriptiveMetadataSchemaDefinition.FieldDefinition> fieldDefs,
         Path outputDir,
         String filename
     ) throws IOException {
@@ -37,7 +37,7 @@ public class MetadataXmlGenerator {
         String wrapperElement,
         String namespace,
         Map<String, String> fields,
-        List<SchemaDefinition.FieldDefinition> fieldDefs
+        List<DescriptiveMetadataSchemaDefinition.FieldDefinition> fieldDefs
     ) {
         var sb = new StringBuilder();
         sb.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
@@ -52,7 +52,7 @@ public class MetadataXmlGenerator {
             sb.append("<").append(wrapperElement).append(">\n");
         }
 
-        for (SchemaDefinition.FieldDefinition def : fieldDefs) {
+        for (DescriptiveMetadataSchemaDefinition.FieldDefinition def : fieldDefs) {
             String value = fields.get(def.name());
             if (value != null && !value.isBlank()) {
                 sb.append("  <").append(def.name()).append(">")

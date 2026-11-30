@@ -1,8 +1,8 @@
 package se.eterna.ingest.service;
 
 import org.springframework.stereotype.Component;
-import se.eterna.ingest.config.SchemaDefinition;
-import se.eterna.ingest.config.SchemaDefinition.FieldDefinition;
+import se.eterna.ingest.config.DescriptiveMetadataSchemaDefinition;
+import se.eterna.ingest.config.DescriptiveMetadataSchemaDefinition.FieldDefinition;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -16,7 +16,7 @@ import java.util.Map;
 @Component
 public class JsonSchemaConverter {
 
-    public List<List<Map<String, Object>>> convert(SchemaDefinition schema) {
+    public List<List<Map<String, Object>>> convert(DescriptiveMetadataSchemaDefinition schema) {
         List<List<Map<String, Object>>> result = new ArrayList<>();
 
         if (schema.recordsList() != null) {
@@ -98,7 +98,7 @@ public class JsonSchemaConverter {
         return prop;
     }
 
-    private Map<String, String> labelMap(SchemaDefinition.Label label) {
+    private Map<String, String> labelMap(DescriptiveMetadataSchemaDefinition.Label label) {
         if (label == null) return Map.of();
         Map<String, String> m = new HashMap<>();
         if (label.sv() != null) m.put("sv", label.sv());

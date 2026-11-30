@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import se.eterna.ingest.config.SchemaDefinition;
+import se.eterna.ingest.config.DescriptiveMetadataSchemaDefinition;
 import se.eterna.ingest.config.SchemaLoader;
 import se.eterna.ingest.service.JsonSchemaConverter;
 
@@ -25,10 +25,17 @@ public class SchemaController {
         this.jsonSchemaConverter = jsonSchemaConverter;
     }
 
-    @GetMapping
-    @Operation(summary = "Returnerar JSON Schema för poster och handlingar")
-    public List<List<Map<String, Object>>> getSchema() {
-        SchemaDefinition schema = schemaLoader.getSchema();
+    @GetMapping("descriptive-metadata")
+    @Operation(summary = "Returnerar JSON Schema för beskrivande metadata")
+    public List<List<Map<String, Object>>> getDescriptiveMetadataSchema() {
+        DescriptiveMetadataSchemaDefinition schema = schemaLoader.getDescriptiveMetadataSchemaDefinition();
+        return jsonSchemaConverter.convert(schema);
+    }
+
+    @GetMapping("preservation-metadata")
+    @Operation(summary = "Returnerar JSON Schema för bevarande metadata")
+    public List<List<Map<String, Object>>> getPreservationMetadataSchema() {
+        DescriptiveMetadataSchemaDefinition schema = schemaLoader.getDescriptiveMetadataSchemaDefinition();
         return jsonSchemaConverter.convert(schema);
     }
 }

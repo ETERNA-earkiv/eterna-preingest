@@ -41,7 +41,7 @@
       <version>2.8.6</version>
     </dependency>
 
-    <!-- YAML-parsning av schema.yaml -->
+    <!-- YAML-parsning av descriptive_metadata_schema.yaml & preservation_metadata_schema.yaml -->
     <dependency>
       <groupId>com.fasterxml.jackson.dataformat</groupId>
       <artifactId>jackson-dataformat-yaml</artifactId>

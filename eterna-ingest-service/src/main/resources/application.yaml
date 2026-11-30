@@ -26,7 +26,8 @@ eterna:
   verify-ssl: false
 
 ingest:
-  schema-path: ${INGEST_SCHEMA_PATH:/config/schema.yaml}
+  descriptive-metadata-schema-path: ${INGEST_DESCRIPTIVE_METADATA_SCHEMA_PATH:/config/descriptive_metadata_schema.yaml}
+  preservation-metadata-schema-path: ${INGEST_PRESERVATION_METADATA_SCHEMA_PATH:/config/preservation_metadata_schema.yaml.yaml}
   overlay-dir: ${INGEST_OVERLAY_DIR:/config/overlay}
   auto-deploy-overlay: ${INGEST_AUTO_DEPLOY_OVERLAY:true}
   work-dir: ${INGEST_WORK_DIR:/tmp/eterna-ingest}

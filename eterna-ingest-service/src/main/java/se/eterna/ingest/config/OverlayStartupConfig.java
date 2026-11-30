@@ -32,7 +32,7 @@ public class OverlayStartupConfig {
     public void generateOverlay() throws Exception {
         Path dir = Path.of(overlayDir);
         Files.createDirectories(dir);
-        overlayGenerator.generate(schemaLoader.getSchema(), dir);
+        overlayGenerator.generate(schemaLoader.getDescriptiveMetadataSchemaDefinition(), dir);
         log.info("ETERNA config overlay redo i: {} — kopiera till ETERNA:s config-katalog", dir);
     }
 }

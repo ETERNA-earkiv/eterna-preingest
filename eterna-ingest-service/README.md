@@ -30,16 +30,17 @@ Tjänsten startar på **http://localhost:8082**.
 | `ETERNA_PASSWORD` | `eterna` | Lösenord |
 | `ETERNA_API_PATH` | `/api/v2` | API-prefix |
 | `ETERNA_PARENT_ID` | — | Standard mål-AIP för inleveranser |
-| `INGEST_SCHEMA_PATH` | `/config/schema.yaml` | Sökväg till schema-fil |
+| `INGEST_DESCRIPTIVE_METADATA_SCHEMA_PATH` | `/config/descriptive_metadata_schema.yaml` | Sökväg till schema-fil för beskrivande metadata |
+| `INGEST_PRESERVATION_METADATA_SCHEMA_PATH` | `/config/preservation_metadata_schema.yaml` | Sökväg till schema-fil för bevarande metadata |
 | `INGEST_OVERLAY_DIR` | `/config/overlay` | Katalog för genererade ETERNA config-filer |
 | `INGEST_AUTO_DEPLOY_OVERLAY` | `true` | Generera overlay vid startup |
 | `INGEST_WORK_DIR` | `/tmp/eterna-ingest` | Temporär katalog för SIP-byggning |
 
 ---
 
-## schema.yaml
+## descriptive_metadata_schema.yaml
 
-Schemat styr vilka metadata-fält som accepteras, valideras och paketeras i SIP:en.
+Schemat styr vilka beskrivande metadata-fält som accepteras, valideras och paketeras i SIP:en.
 
 ```yaml
 record:
@@ -91,13 +92,19 @@ itemFields:
 | `url` | — | `_txt` |
 | `enumeration` | Måste finnas i `values` | `_txt` |
 
-### Exempelscheman
+### Exempelscheman för beskrivande metadata
 
 | Fil | Metadata-typ | Användningsfall |
 |---|---|---|
 | [`examples/schema-arende.yaml`](../examples/schema-arende.yaml) | `arende` + `handling` | Ärendehantering |
 | [`examples/schema-ead-2002.yaml`](../examples/schema-ead-2002.yaml) | `ead_2002` | EAD 2002 / ISAD(G) |
 | [`examples/schema-ead-3.yaml`](../examples/schema-ead-3.yaml) | `ead_3` | EAD 3 |
+
+### Exempelscheman för bevarande metadata
+
+| Fil| Metadata-typ | Användningsfall |
+|---|---|---|
+| [`examples/cits-erms.yaml`](../examples/cits-erms.yaml) | `CITS ERMS` | Ärendehantering |
 
 ---
 
@@ -209,7 +216,8 @@ mvn clean package -DskipTests
 
 # Kör tjänsten
 cd eterna-ingest-service
-INGEST_SCHEMA_PATH=../examples/schema-arende.yaml \
+INGEST_DESCRIPTIVE_METADATA_SCHEMA_PATH=../examples/schema-arende.yaml \
+INGEST_PRESERVATION_METADATA_SCHEMA_PATH=../examples/cits-erms.yaml \
 ETERNA_URL=http://localhost:8080 \
 java -jar target/eterna-ingest-service-*.jar
 ```

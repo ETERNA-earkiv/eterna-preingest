@@ -54,7 +54,8 @@ Se [eterna-sip-commons/README.md](eterna-sip-commons/README.md) för fullständi
 ## Arkitektur
 
 ```
-schema.yaml (kundkonfiguration)
+descriptive_metadata_schema.yaml (konfiguration av beskrivande metadata)
+preservation_metadata_schema.yaml (konfiguration av bevarande metadata)
       │
       ▼
 eterna-ingest-service :8082

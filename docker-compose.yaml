@@ -11,7 +11,8 @@ services:
       - "8082:8080"
     volumes:
       # Montera kundspecifikt schema hit
-      - ./examples/schema-arende.yaml:/config/schema.yaml:ro
+      - ./examples/schema-arende.yaml:/config/descriptive_metadata_schema.yaml:ro
+      - ./examples/cits-erms.yaml:/config/preservation_metadata_schema.yaml:ro
       # Genererade overlay-filer — kopiera till ETERNA efter start
       - eterna-overlay:/config/overlay
     environment:

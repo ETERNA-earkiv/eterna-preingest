@@ -1,9 +1,7 @@
 package se.eterna.ingest.service;
 
 import org.springframework.stereotype.Component;
-import se.eterna.ingest.config.SchemaDefinition;
-import se.eterna.ingest.config.SchemaDefinition.FieldDefinition;
-import se.eterna.ingest.config.SchemaDefinition.FieldType;
+import se.eterna.ingest.config.DescriptiveMetadataSchemaDefinition.FieldDefinition;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;

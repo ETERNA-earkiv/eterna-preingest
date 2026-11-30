@@ -5,10 +5,10 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.List;
 
 /**
- * Modell för schema.yaml — styr vilka fält som accepteras i API och UI.
+ * Modell för descriptive_metadata_schema.yaml — styr vilka fält som accepteras i API och UI.
  */
 @JsonIgnoreProperties({"_defs"})
-public record SchemaDefinition(
+public record DescriptiveMetadataSchemaDefinition(
         List<RecordGroup> recordsList
 ) {
     public record RecordGroup(
