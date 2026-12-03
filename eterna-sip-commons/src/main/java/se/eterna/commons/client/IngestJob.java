@@ -7,17 +7,18 @@ public record IngestJob(
     String id,
     String name,
     String state,
-    double percentageCompleted,
     JobStats jobStats
 ) {
 
-    public IngestJob(String id, String name, String state, double percentageCompleted) {
-        this(id, name, state, percentageCompleted, null);
+    public IngestJob(String id, String name, String state) {
+        this(id, name, state, null);
     }
 
-    @Override
     public double percentageCompleted() {
-        return jobStats != null ? jobStats.completionPercentage() : percentageCompleted;
+        if (jobStats == null || jobStats.completionPercentage() == null) {
+            return 0.0;
+        }
+        return jobStats.completionPercentage();
     }
 
     public boolean isTerminal() {
@@ -34,5 +35,5 @@ public record IngestJob(
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record JobStats(double completionPercentage) {}
+    public record JobStats(Double completionPercentage) {}
 }
