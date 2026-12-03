@@ -41,8 +41,8 @@ class IngestServiceTest {
     @Test
     void ingest_successfulFlow_returnsSuccess() throws Exception {
         var transfer = new TransferResource("id1", "test.zip", "/path", "uuid-1");
-        var pendingJob = new IngestJob("job-1", "Test", "CREATED", 0.0);
-        var completedJob = new IngestJob("job-1", "Test", "COMPLETED", 100.0);
+        var pendingJob = new IngestJob("job-1", "Test", "CREATED", new IngestJob.JobStats(0.0));
+        var completedJob = new IngestJob("job-1", "Test", "COMPLETED", new IngestJob.JobStats(100.0));
         var options = IngestOptions.defaults("parent-aip-id");
 
         when(mockClient.uploadZip(eq("test.zip"), any())).thenReturn(transfer);
@@ -63,12 +63,12 @@ class IngestServiceTest {
     @Test
     void ingest_failedJob_returnsFailure() throws Exception {
         var transfer = new TransferResource("id1", "test.zip", "/path", "uuid-1");
-        var failedJob = new IngestJob("job-2", "Test", "FAILED_DURING_INGEST", 50.0);
+        var failedJob = new IngestJob("job-2", "Test", "FAILED_DURING_INGEST", new IngestJob.JobStats(50.0));
         var options = IngestOptions.defaults("parent-aip-id");
 
         when(mockClient.uploadZip(any(), any())).thenReturn(transfer);
         when(mockClient.createJob(any(), any())).thenReturn(
-            new IngestJob("job-2", "Test", "STARTED", 0.0)
+            new IngestJob("job-2", "Test", "STARTED", new IngestJob.JobStats(0.0))
         );
         when(mockClient.getJob("job-2")).thenReturn(failedJob);
 
@@ -94,13 +94,13 @@ class IngestServiceTest {
 
     @Test
     void ingestJob_terminalStates_identifiedCorrectly() {
-        assertThat(new IngestJob("j", "n", "COMPLETED", 100).isTerminal()).isTrue();
-        assertThat(new IngestJob("j", "n", "FAILED", 0).isTerminal()).isTrue();
-        assertThat(new IngestJob("j", "n", "FAILED_TO_COMPLETE", 0).isTerminal()).isTrue();
-        assertThat(new IngestJob("j", "n", "FAILED_DURING_CREATION", 0).isTerminal()).isTrue();
-        assertThat(new IngestJob("j", "n", "FAILED_DURING_INGEST", 0).isTerminal()).isTrue();
-        assertThat(new IngestJob("j", "n", "STARTED", 50).isTerminal()).isFalse();
-        assertThat(new IngestJob("j", "n", "CREATED", 0).isTerminal()).isFalse();
+        assertThat(new IngestJob("j", "n", "COMPLETED", new IngestJob.JobStats(100.0)).isTerminal()).isTrue();
+        assertThat(new IngestJob("j", "n", "FAILED", new IngestJob.JobStats(0.0)).isTerminal()).isTrue();
+        assertThat(new IngestJob("j", "n", "FAILED_TO_COMPLETE", new IngestJob.JobStats(0.0)).isTerminal()).isTrue();
+        assertThat(new IngestJob("j", "n", "FAILED_DURING_CREATION", new IngestJob.JobStats(0.0)).isTerminal()).isTrue();
+        assertThat(new IngestJob("j", "n", "FAILED_DURING_INGEST", new IngestJob.JobStats(0.0)).isTerminal()).isTrue();
+        assertThat(new IngestJob("j", "n", "STARTED", new IngestJob.JobStats(50.0)).isTerminal()).isFalse();
+        assertThat(new IngestJob("j", "n", "CREATED", new IngestJob.JobStats(0.0)).isTerminal()).isFalse();
     }
 
     @Test
@@ -125,7 +125,7 @@ class IngestServiceTest {
     @Test
     void awaitCompletion_timeout_returnsFailure() {
         when(mockClient.getJob("job-3"))
-            .thenReturn(new IngestJob("job-3", "Test", "STARTED", 50.0));
+            .thenReturn(new IngestJob("job-3", "Test", "STARTED", new IngestJob.JobStats(50.0)));
 
         IngestResult result = ingestService.awaitCompletion(
             "job-3", Duration.ofMillis(10), Duration.ofMillis(50)
