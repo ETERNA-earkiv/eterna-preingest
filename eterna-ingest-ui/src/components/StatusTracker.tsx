@@ -9,7 +9,7 @@ interface Props {
   onReset: () => void
 }
 
-export function StatusTracker({ jobId, status, state, error, onReset }: Props) {
+export function StatusTracker({ jobId, status, state, error, onReset }: Readonly<Props>) {
   if (state === 'idle') return null
 
   const isSuccess = state === 'done' &&

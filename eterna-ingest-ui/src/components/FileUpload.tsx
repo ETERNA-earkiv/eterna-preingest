@@ -12,7 +12,7 @@ interface Props {
 
 const MAX_SIZE_MB = 10
 
-export function FileUpload({ onFilesChange }: Props) {
+export function FileUpload({ onFilesChange }: Readonly<Props>) {
   const [files, setFiles] = useState<AttachedFile[]>([])
   const [error, setError] = useState<string | null>(null)
 
