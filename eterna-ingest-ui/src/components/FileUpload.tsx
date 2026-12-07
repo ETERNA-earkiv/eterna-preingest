@@ -17,7 +17,7 @@ export function FileUpload({ onFilesChange }: Readonly<Props>) {
   const [files, setFiles] = useState<AttachedFile[]>([])
   const [error, setError] = useState<string | null>(null)
 
-  const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+  const handleDrop = async (e: React.DragEvent<HTMLLabelElement>) => {
       e.preventDefault()
       await processFiles(Array.from(e.dataTransfer.files))
   }
@@ -57,25 +57,25 @@ export function FileUpload({ onFilesChange }: Readonly<Props>) {
 
   return (
     <div className="space-y-3">
-      <div
-        onDrop={handleDrop}
-        onDragOver={e => e.preventDefault()}
-        className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center
-                   hover:border-blue-400 transition-colors cursor-pointer"
-        onClick={() => document.getElementById('file-input')?.click()}
+      <label
+          htmlFor="file-input"
+          onDrop={handleDrop}
+          onDragOver={e => e.preventDefault()}
+          className="block border-2 border-dashed border-gray-300 rounded-lg p-6 text-center
+             hover:border-blue-400 focus-within:border-blue-400 transition-colors cursor-pointer"
       >
-        <p className="text-sm text-gray-500">
+        <span className="block text-sm text-gray-500">
           Dra och släpp filer här, eller klicka för att välja
-        </p>
-        <p className="text-xs text-gray-400 mt-1">Max {MAX_SIZE_MB} MB per fil</p>
+        </span>
+        <span className="block text-xs text-gray-400 mt-1">Max {MAX_SIZE_MB} MB per fil</span>
         <input
-          id="file-input"
-          type="file"
-          multiple
-          className="hidden"
-          onChange={handleInput}
+            id="file-input"
+            type="file"
+            multiple
+            className="sr-only"
+            onChange={handleInput}
         />
-      </div>
+      </label>
 
       {error && <p className="text-xs text-red-600">{error}</p>}
 
