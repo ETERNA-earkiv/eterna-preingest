@@ -26,7 +26,7 @@ export default function App() {
     await submit({
       parentId: data.parentId,
       fieldsMap: data.fieldsMap ?? {},
-      files: attachedFiles
+      files: attachedFiles.map(({ filename, base64Data, size }) => ({ filename, base64Data, size }))
     })
   }
 
@@ -71,10 +71,11 @@ export default function App() {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {/* Parent AIP */}
           <div>
-            <label className="block text-sm font-medium text-gray-700">
+            <label htmlFor="parentId" className="block text-sm font-medium text-gray-700">
               Mål-AIP i ETERNA <span className="text-red-500">*</span>
             </label>
             <input
+              id="parentId"
               type="text"
               {...register('parentId', { required: 'Mål-AIP är obligatoriskt' })}
               placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
@@ -94,7 +95,7 @@ export default function App() {
                 const label = getRecordGroupLabel(recordGroup);
                 return (
                   <button
-                    key={index}
+                    key={label}
                     type="button"
                     onClick={() => {
                       handleReset();

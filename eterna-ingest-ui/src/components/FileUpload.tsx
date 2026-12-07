@@ -1,6 +1,7 @@
-import React, { useCallback, useState } from 'react'
+import React, { useState } from 'react'
 
 interface AttachedFile {
+  id: string
   filename: string
   base64Data: string
   size: number
@@ -16,35 +17,31 @@ export function FileUpload({ onFilesChange }: Readonly<Props>) {
   const [files, setFiles] = useState<AttachedFile[]>([])
   const [error, setError] = useState<string | null>(null)
 
-  const handleDrop = useCallback(
-    async (e: React.DragEvent<HTMLDivElement>) => {
+  const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
       e.preventDefault()
       await processFiles(Array.from(e.dataTransfer.files))
-    },
-    [files]
-  )
+  }
 
-  const handleInput = useCallback(
-    async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleInput = async (e: React.ChangeEvent<HTMLInputElement>) => {
       if (e.target.files) {
         await processFiles(Array.from(e.target.files))
+        e.target.value = ''
       }
-    },
-    [files]
-  )
+  }
 
   const processFiles = async (incoming: File[]) => {
     setError(null)
-    const oversized = incoming.filter(f => f.size > MAX_SIZE_MB * 1024 * 1024)
+    const oversized = incoming.filter(file => file.size > MAX_SIZE_MB * 1024 * 1024)
     if (oversized.length > 0) {
-      setError(`Filer över ${MAX_SIZE_MB} MB stöds inte ännu: ${oversized.map(f => f.name).join(', ')}`)
+      setError(`Filer över ${MAX_SIZE_MB} MB stöds inte ännu: ${oversized.map(file => file.name).join(', ')}`)
       return
     }
 
-    const converted = await Promise.all(incoming.map(async f => ({
-      filename: f.name,
-      base64Data: await toBase64(f),
-      size: f.size
+    const converted = await Promise.all(incoming.map(async file => ({
+      id: crypto.randomUUID(),
+      filename: file.name,
+      base64Data: await toBase64(file),
+      size: file.size
     })))
 
     const updated = [...files, ...converted]
@@ -52,8 +49,8 @@ export function FileUpload({ onFilesChange }: Readonly<Props>) {
     onFilesChange(updated)
   }
 
-  const remove = (index: number) => {
-    const updated = files.filter((_, i) => i !== index)
+  const remove = (id: string) => {
+    const updated = files.filter((file) => id !== file.id)
     setFiles(updated)
     onFilesChange(updated)
   }
@@ -84,13 +81,13 @@ export function FileUpload({ onFilesChange }: Readonly<Props>) {
 
       {files.length > 0 && (
         <ul className="space-y-1">
-          {files.map((f, i) => (
-            <li key={i} className="flex items-center justify-between bg-gray-50 px-3 py-2 rounded text-sm">
-              <span className="truncate">{f.filename}</span>
-              <span className="text-gray-400 text-xs mr-2">{(f.size / 1024).toFixed(0)} KB</span>
+          {files.map((file) => (
+            <li key={file.id} className="flex items-center justify-between bg-gray-50 px-3 py-2 rounded text-sm">
+              <span className="truncate">{file.filename}</span>
+              <span className="text-gray-400 text-xs mr-2">{(file.size / 1024).toFixed(0)} KB</span>
               <button
                 type="button"
-                onClick={() => remove(i)}
+                onClick={() => remove(file.id)}
                 className="text-red-400 hover:text-red-600 text-xs"
               >
                 Ta bort
