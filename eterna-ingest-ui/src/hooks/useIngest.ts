@@ -24,7 +24,7 @@ export function useIngest() {
   }, [])
 
   const poll = useCallback(async (id: string) => {
-    const TERMINAL = [
+    const TERMINAL = new Set([
       'COMPLETED',
       'COMPLETED_WITH_PROBLEMS',
       'FAILED',
@@ -35,7 +35,7 @@ export function useIngest() {
       'PENDING_APPROVAL',
       'REJECTED',
       'SCHEDULED'
-    ]
+    ])
     const MAX_POLLS = 360  // max 30 min med 5s intervall
     let count = 0
 
@@ -47,7 +47,7 @@ export function useIngest() {
       }
       const s = await getStatus(id)
       setStatus(s)
-      if (TERMINAL.includes(s.status)) {
+      if (TERMINAL.has(s.status)) {
         setState('done')
         return
       }
