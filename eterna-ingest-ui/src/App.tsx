@@ -8,7 +8,8 @@ import {StatusTracker} from './components/StatusTracker'
 import {FieldsMap, RecordGroup, TypeConfig} from './api/ingestApi.ts';
 
 interface FormValues {
-  parentId: string
+  parentAipId: string
+  parentTransferId: string
   fieldsMap: FieldsMap
 }
 
@@ -24,9 +25,10 @@ export default function App() {
 
   const onSubmit = async (data: FormValues) => {
     await submit({
-      parentId: data.parentId,
+      parentAipId: data.parentAipId,
       fieldsMap: data.fieldsMap ?? {},
-      files: attachedFiles.map(({ filename, base64Data, size }) => ({ filename, base64Data, size }))
+      files: attachedFiles.map(({ filename, base64Data, size }) => ({ filename, base64Data, size })),
+      parentTransferId: data.parentTransferId
     })
   }
 
@@ -71,20 +73,39 @@ export default function App() {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {/* Parent AIP */}
           <div>
-            <label htmlFor="parentId" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="parentAipId" className="block text-sm font-medium text-gray-700">
               Mål-AIP i ETERNA <span className="text-red-500">*</span>
             </label>
             <input
-              id="parentId"
+              id="parentAipId"
               type="text"
-              {...register('parentId', { required: 'Mål-AIP är obligatoriskt' })}
+              {...register('parentAipId', { required: 'Mål-AIP är obligatoriskt' })}
               placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
               className={`mt-1 block w-full rounded border px-3 py-2 text-sm
-                ${errors.parentId ? 'border-red-500' : 'border-gray-300'}
+                ${errors.parentAipId ? 'border-red-500' : 'border-gray-300'}
                 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono`}
             />
-            {errors.parentId && (
-              <p className="mt-1 text-xs text-red-600">{errors.parentId.message}</p>
+            {errors.parentAipId && (
+              <p className="mt-1 text-xs text-red-600">{errors.parentAipId.message}</p>
+            )}
+          </div>
+
+          {/* Parent Transfer */}
+          <div>
+            <label htmlFor="parentTransferId" className="block text-sm font-medium text-gray-700">
+              Mapp på inleveransyta i ETERNA
+            </label>
+            <input
+              id="parentTransferId"
+              type="text"
+              {...register('parentTransferId')}
+              placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+              className={`mt-1 block w-full rounded border px-3 py-2 text-sm
+                ${errors.parentTransferId ? 'border-red-500' : 'border-gray-300'}
+                focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono`}
+            />
+            {errors.parentTransferId && (
+              <p className="mt-1 text-xs text-red-600">{errors.parentTransferId.message}</p>
             )}
           </div>
 

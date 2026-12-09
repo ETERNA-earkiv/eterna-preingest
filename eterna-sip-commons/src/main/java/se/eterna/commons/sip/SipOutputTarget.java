@@ -16,7 +16,8 @@ public interface SipOutputTarget {
      *
      * @param filename  Filnamn att använda vid upload
      * @param zipPath   Sökväg till den byggda ZIP-filen
+     * @param parentTransferId  UUID för mapp på inleveransyta
      * @return TransferResource om uploaden lyckas, null om målet är lokal fil
      */
-    TransferResource complete(String filename, Path zipPath) throws IOException;
+    TransferResource complete(String filename, Path zipPath, String parentTransferId) throws IOException;
 }

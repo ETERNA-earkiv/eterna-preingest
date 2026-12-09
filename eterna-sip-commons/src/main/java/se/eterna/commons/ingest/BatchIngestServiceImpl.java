@@ -23,7 +23,7 @@ public class BatchIngestServiceImpl implements BatchIngestService {
             SipJob job = jobs.get(i);
             log.info("Batch-ingest {}/{}: {}", i + 1, jobs.size(), job.filename());
             try {
-                IngestResult result = ingestService.ingest(job.filename(), job.zipPath(), job.options());
+                IngestResult result = ingestService.ingest(job.filename(), job.zipPath(), job.options(), job.parentTransferId());
                 results.add(result);
                 if (result instanceof IngestResult.Failure f) {
                     log.warn("Jobb {} misslyckades: {}", job.filename(), f.errorMessage());

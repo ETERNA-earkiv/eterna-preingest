@@ -10,7 +10,7 @@ import java.util.List;
 
 public interface EternaClient {
 
-    TransferResource uploadZip(String filename, Path zipPath);
+    TransferResource uploadZip(String filename, Path zipPath, String parentTransferId);
 
     Mono<TransferResource> uploadZipReactive(String filename, Flux<DataBuffer> data);
 

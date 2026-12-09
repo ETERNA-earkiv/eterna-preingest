@@ -26,9 +26,10 @@ export type FieldValue = string | number | boolean | null | undefined;
 export type FieldsMap = Record<string, Record<string, FieldValue>>;
 
 export interface SubmitRequest {
-  parentId: string
+  parentAipId: string
   fieldsMap: FieldsMap
   files?: Array<{ filename: string; base64Data: string }>
+  parentTransferId?: string
 }
 
 export interface SubmitResponse {
