@@ -32,9 +32,9 @@ export function DynamicForm({ recordGroup, register, errors, prefix = 'fieldsMap
   )
 }
 
-const NUMERIC_TYPES = ['integer', 'number']
+const NUMERIC_TYPES = new Set(['integer', 'number'])
 
-const isNumeric = (field: SchemaField) => NUMERIC_TYPES.includes(field.type as string)
+const isNumeric = (field: SchemaField) => NUMERIC_TYPES.has(field.type as string)
 
 function getInputType(field: SchemaField): string {
   if (field.format === 'date') return 'date'
@@ -93,14 +93,14 @@ function FieldControl({ field, fieldPath, label, required, register, className }
 
 function FieldInput({
   name, field, required, register, error, prefix
-}: {
+}: Readonly<{
   name: string
   field: SchemaField
   required: boolean
   register: UseFormRegister<any>
   error: any
   prefix: string
-}) {
+}>) {
   const label = field.title ?? name
 
   return (
