@@ -18,7 +18,7 @@ public class EternaUploadTarget implements SipOutputTarget {
     }
 
     @Override
-    public TransferResource complete(String filename, Path zipPath) throws IOException {
-        return client.uploadZip(filename, zipPath);
+    public TransferResource complete(String filename, Path zipPath, String parentTransferId) {
+        return client.uploadZip(filename, zipPath, parentTransferId);
     }
 }

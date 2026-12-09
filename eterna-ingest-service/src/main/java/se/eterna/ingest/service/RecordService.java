@@ -106,13 +106,13 @@ public class RecordService {
 
             // Ladda upp till ETERNA
             {
-                TransferResource transfer = eternaClient.uploadZip(sipId + ".zip", zipPath);
+                TransferResource transfer = eternaClient.uploadZip(sipId + ".zip", zipPath, request.parentTransferId());
                 log.info("SIP uppladdad: transferId={}", transfer.transferId());
 
                 // Starta ingest-jobb
                 IngestJob job = eternaClient.createJob(
                         List.of(transfer.transferId()),
-                        IngestOptions.defaults(request.parentId())
+                        IngestOptions.defaults(request.parentAipId())
                 );
                 log.info("Ingest-jobb startat: jobId={}", job.id());
                 return new SubmitRecordResponse(job.id());

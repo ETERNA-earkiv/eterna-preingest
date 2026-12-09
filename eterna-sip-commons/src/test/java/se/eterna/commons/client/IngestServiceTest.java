@@ -45,18 +45,18 @@ class IngestServiceTest {
         var completedJob = new IngestJob("job-1", "Test", "COMPLETED", new IngestJob.JobStats(100.0));
         var options = IngestOptions.defaults("parent-aip-id");
 
-        when(mockClient.uploadZip(eq("test.zip"), any())).thenReturn(transfer);
+        when(mockClient.uploadZip(eq("test.zip"), any(), any())).thenReturn(transfer);
         when(mockClient.createJob(List.of("uuid-1"), options)).thenReturn(pendingJob);
         when(mockClient.getJob("job-1"))
             .thenReturn(pendingJob)
             .thenReturn(completedJob);
 
         Path zip = Files.createTempFile(tempDir, "test", ".zip");
-        IngestResult result = ingestService.ingest("test.zip", zip, options);
+        IngestResult result = ingestService.ingest("test.zip", zip, options, null);
 
         assertThat(result).isInstanceOf(IngestResult.Success.class);
         assertThat(((IngestResult.Success) result).jobId()).isEqualTo("job-1");
-        verify(mockClient).uploadZip(eq("test.zip"), any());
+        verify(mockClient).uploadZip(eq("test.zip"), any(), any());
         verify(mockClient).createJob(List.of("uuid-1"), options);
     }
 
@@ -66,14 +66,14 @@ class IngestServiceTest {
         var failedJob = new IngestJob("job-2", "Test", "FAILED_DURING_INGEST", new IngestJob.JobStats(50.0));
         var options = IngestOptions.defaults("parent-aip-id");
 
-        when(mockClient.uploadZip(any(), any())).thenReturn(transfer);
+        when(mockClient.uploadZip(any(), any(), any())).thenReturn(transfer);
         when(mockClient.createJob(any(), any())).thenReturn(
             new IngestJob("job-2", "Test", "STARTED", new IngestJob.JobStats(0.0))
         );
         when(mockClient.getJob("job-2")).thenReturn(failedJob);
 
         Path zip = Files.createTempFile(tempDir, "test", ".zip");
-        IngestResult result = ingestService.ingest("test.zip", zip, options);
+        IngestResult result = ingestService.ingest("test.zip", zip, options, null);
 
         assertThat(result).isInstanceOf(IngestResult.Failure.class);
         assertThat(((IngestResult.Failure) result).jobId()).isEqualTo("job-2");

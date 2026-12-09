@@ -1,5 +1,6 @@
 package se.eterna.ingest.dto;
 
+import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -8,10 +9,11 @@ import java.util.List;
 import java.util.Map;
 
 public record SubmitRecordRequest(
-    @NotBlank String parentId,
+    @NotBlank String parentAipId,
     @NotNull Map<String, Map<String, String>> fieldsMap,
-    List<FileAttachment> files
-) {
+    List<FileAttachment> files,
+    @Nullable String parentTransferId
+    ) {
 
     public record FileAttachment(
         @NotBlank String filename,

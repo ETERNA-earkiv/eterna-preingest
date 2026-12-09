@@ -15,8 +15,9 @@ public interface BatchIngestService {
      * @param filename Filnamn för SIP-ZIPen
      * @param zipPath  Sökväg till SIP-ZIPen
      * @param options  Ingest-alternativ (parentAipId etc.)
+     * @param parentTransferId UUID för mapp på inleveransyta
      */
-    record SipJob(String filename, Path zipPath, IngestOptions options) {}
+    record SipJob(String filename, Path zipPath, IngestOptions options, String parentTransferId) {}
 
     /**
      * Ingestas alla paket sekventiellt. Fortsätter vid fel på enstaka jobb.

@@ -25,9 +25,9 @@ public class IngestService {
         this.client = client;
     }
 
-    public IngestResult ingest(String filename, Path zipPath, IngestOptions options)
+    public IngestResult ingest(String filename, Path zipPath, IngestOptions options, String parentTransferId)
             throws IOException {
-        TransferResource transfer = uploadWithRetry(filename, zipPath, options);
+        TransferResource transfer = uploadWithRetry(filename, zipPath, options, parentTransferId);
         log.info("Uploaded SIP: transferId={}", transfer.transferId());
 
         IngestJob job = client.createJob(List.of(transfer.transferId()), options);
@@ -66,14 +66,13 @@ public class IngestService {
             "Timeout: ingest-jobb avslutades inte inom " + timeout);
     }
 
-    private TransferResource uploadWithRetry(String filename, Path zipPath, IngestOptions options)
-            throws IOException {
+    private TransferResource uploadWithRetry(String filename, Path zipPath, IngestOptions options, String parentTransferId) {
         int maxAttempts = Math.max(1, options.maxRetries() + 1);
         EternaClientException lastException = null;
 
         for (int attempt = 1; attempt <= maxAttempts; attempt++) {
             try {
-                return client.uploadZip(filename, zipPath);
+                return client.uploadZip(filename, zipPath, parentTransferId);
             } catch (EternaClientException e) {
                 lastException = e;
                 if (attempt < maxAttempts) {

@@ -20,7 +20,7 @@ public class FileOutputTarget implements SipOutputTarget {
     }
 
     @Override
-    public TransferResource complete(String filename, Path zipPath) throws IOException {
+    public TransferResource complete(String filename, Path zipPath, String parentTransferId) throws IOException {
         Files.createDirectories(outputDir);
         Path dest = outputDir.resolve(filename);
         Files.copy(zipPath, dest, StandardCopyOption.REPLACE_EXISTING);

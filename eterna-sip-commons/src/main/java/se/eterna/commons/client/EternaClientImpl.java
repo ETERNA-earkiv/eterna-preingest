@@ -20,10 +20,7 @@ import se.eterna.commons.ingest.IngestOptions;
 
 import java.nio.file.Path;
 import java.time.Duration;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 public class EternaClientImpl implements EternaClient {
 
@@ -52,7 +49,7 @@ public class EternaClientImpl implements EternaClient {
     }
 
     @Override
-    public TransferResource uploadZip(String filename, Path zipPath) {
+    public TransferResource uploadZip(String filename, Path zipPath, String parentTransferId) {
         FileSystemResource resource = new FileSystemResource(zipPath) {
             @Override public String getFilename() { return filename; }
         };
@@ -60,7 +57,11 @@ public class EternaClientImpl implements EternaClient {
         body.add("resource", resource);
 
         return webClient.post()
-            .uri(apiPath + "/transfers/create/resource?commit=true")
+            .uri(uriBuilder -> uriBuilder
+                    .path(apiPath + "/transfers/create/resource")
+                    .queryParamIfPresent("parent-uuid", Optional.ofNullable(parentTransferId))
+                    .queryParam("commit", true)
+                    .build())
             .contentType(MediaType.MULTIPART_FORM_DATA)
             .header("X-Request-Id", UUID.randomUUID().toString())
             .body(BodyInserters.fromMultipartData(body))
