@@ -16,6 +16,7 @@ public record EternaClientProperties(
     @DefaultValue("60s") Duration readTimeout,
     @DefaultValue("60s") Duration writeTimeout,
     @DefaultValue("false") boolean verifySsl,
+    @DefaultValue("X-Request-Id") String requestIdHeaderName,
     // Extra headers, t.ex. AF-SystemId för Preingest01
     Map<String, String> extraHeaders
 ) {}

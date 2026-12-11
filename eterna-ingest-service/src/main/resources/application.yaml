@@ -24,6 +24,7 @@ eterna:
   read-timeout: 60s
   write-timeout: 120s
   verify-ssl: false
+  request-id-header-name: ${REQUEST_ID_HEADER_NAME:X-Request-Id}
 
 ingest:
   schema-path: ${INGEST_SCHEMA_PATH:/config/schema.yaml}

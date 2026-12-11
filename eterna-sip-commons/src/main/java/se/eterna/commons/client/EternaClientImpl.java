@@ -28,9 +28,11 @@ public class EternaClientImpl implements EternaClient {
 
     private final WebClient webClient;
     private final String apiPath;
+    private final String requestIdHeaderName;
 
     public EternaClientImpl(EternaClientProperties props) {
         this.apiPath = props.apiPath();
+        this.requestIdHeaderName = props.requestIdHeaderName();
 
         HttpClient httpClient = HttpClient.create()
             .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, (int) props.writeTimeout().toMillis())
@@ -62,8 +64,8 @@ public class EternaClientImpl implements EternaClient {
                     .queryParamIfPresent("parent-uuid", Optional.ofNullable(parentTransferId))
                     .queryParam("commit", true)
                     .build())
+            .header(requestIdHeaderName, UUID.randomUUID().toString())
             .contentType(MediaType.MULTIPART_FORM_DATA)
-            .header("X-Request-Id", UUID.randomUUID().toString())
             .body(BodyInserters.fromMultipartData(body))
             .retrieve()
             .bodyToMono(TransferResource.class)
@@ -78,6 +80,7 @@ public class EternaClientImpl implements EternaClient {
         return webClient.post()
             .uri(apiPath + "/transfers/create/resource?commit=true")
             .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+            .header(requestIdHeaderName, UUID.randomUUID().toString())
             .contentType(MediaType.MULTIPART_FORM_DATA)
             .body(BodyInserters.fromMultipartData(body))
             .retrieve()
@@ -101,6 +104,7 @@ public class EternaClientImpl implements EternaClient {
 
         return webClient.post()
             .uri(apiPath + "/jobs")
+            .header(requestIdHeaderName, UUID.randomUUID().toString())
             .contentType(MediaType.APPLICATION_JSON)
             .bodyValue(jobBody)
             .retrieve()
@@ -112,6 +116,7 @@ public class EternaClientImpl implements EternaClient {
     public IngestJob getJob(String jobId) {
         return webClient.get()
             .uri(apiPath + "/jobs/{id}", jobId)
+            .header(requestIdHeaderName, UUID.randomUUID().toString())
             .retrieve()
             .bodyToMono(IngestJob.class)
             .block(Duration.ofSeconds(30));
@@ -122,6 +127,7 @@ public class EternaClientImpl implements EternaClient {
         try {
             webClient.get()
                 .uri(apiPath + "/aips/{id}", aipId)
+                .header(requestIdHeaderName, UUID.randomUUID().toString())
                 .retrieve()
                 .bodyToMono(Void.class)
                 .block(Duration.ofSeconds(30));
@@ -138,6 +144,7 @@ public class EternaClientImpl implements EternaClient {
         body.put("ids", List.of(transferId));
         webClient.post()
             .uri(apiPath + "/transfers/delete")
+            .header(requestIdHeaderName, UUID.randomUUID().toString())
             .contentType(MediaType.APPLICATION_JSON)
             .bodyValue(body)
             .retrieve()
