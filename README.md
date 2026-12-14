@@ -2,7 +2,7 @@
 
 Generisk pre-ingest-plattform för [ETERNA](https://github.com/ETERNA-earkiv) digitalt bevarandesystem.
 
-Kunder konfigurerar ett schema i YAML som beskriver sina metadata-fält — plattformen sköter validering, E-ARK SIP-paketering och ingest mot ETERNA.
+Kunder konfigurerar ett schema i YAML som beskriver deras metadata-fält — plattformen sköter validering, E-ARK SIP-paketering och ingest mot ETERNA.
 
 ---
 
